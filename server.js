@@ -107,5 +107,5 @@ const server = http.createServer(function(req,res) {
     }));
     res.end();
     }
-    
-}).listen(1111);
+    //設定Port 若設定檔沒有則用1111
+}).listen(process.env.PORT || 1111);
