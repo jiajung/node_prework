@@ -1,4 +1,4 @@
-function errHandle(res) {
+function errHandle(res,message = '作業失敗，請檢查後再次嘗試') {
     const headers = {
         'Access-Control-Allow-Headers': 'Content-Type, Authorization, Content-Length, X-Requested-With',
         'Access-Control-Allow-Origin': '*',
@@ -8,7 +8,7 @@ function errHandle(res) {
     res.writeHead(400,headers);
     res.write(JSON.stringify({
         'status' : 'false',
-        'message' : 'error',
+        'message' : message,
     }));
     res.end();
 }

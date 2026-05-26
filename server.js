@@ -2,110 +2,72 @@ const http = require('http');
 const {v4:uuidv4} = require('uuid');
 const todos = [];
 const errHandle = require('./errHandle')
+const successHandle = require('./successHandle')
+const headers = require('./headers')
 
 const server = http.createServer(function(req,res) {
-    const headers = {
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization, Content-Length, X-Requested-With',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'PATCH, POST, GET,OPTIONS,DELETE',
-       'Content-Type': 'application/json'
-     }
      let body = '';
      req.on('data',chunk => {
         body += chunk;
      })
     if(req.method == 'GET' && req.url == '/todos') {
-        res.writeHead(200,headers);
-        res.write(JSON.stringify({
-            'status' : 'success',
-            'data' : todos,
-        }));
-        res.end();
+        successHandle(res,todos);
     }else if(req.method == 'DELETE' && req.url == '/todos'){
         todos.length = 0;
-        res.writeHead(200,headers);
-        res.write(JSON.stringify({
-            'status' : 'success',
-            'data' : todos,
-        }));
-        res.end();
+        successHandle(res,todos);
+        //確認路徑正確
     }else if(req.method == 'DELETE' && req.url.startsWith('/todos/')){
+        //取出刪除資料id
         const id = req.url.split('/').pop();
         const index = todos.findIndex(element => element.id === id);
         if(index !== -1){
             todos.splice(index,1);
-            res.writeHead(200,headers);
-            res.write(JSON.stringify({
-                'status' : 'success',
-                'data' : todos,
-            }));
-            res.end();
+            successHandle(res,todos);
         }else {
-            errHandle(res);
+            errHandle(res,'未找到該id，請確認id後再嘗試');
         }
     }else if (req.method == 'PATCH' && req.url.startsWith('/todos')) {
         req.on('end',()=>{
             try{
                 const todo = JSON.parse(body).title;
-                console.log(todo);
                 const id = req.url.split('/').pop();
                 const index = todos.findIndex(element => element.id === id);
                 if(todo !== undefined && index !== -1) {
                     todos[index].title = todo;
-                    res.writeHead(200,headers);
-                    res.write(JSON.stringify({
-                        'status' : 'success',
-                        'data' : todos,
-                    }));
-                    res.end();
+                    successHandle(res,todos);
                 }else {
-                    errHandle();
+                    errHandle(res,'未找到該id，請確認id後再嘗試');
                 }
             }catch{
-                errHandle(res);
+                errHandle(res,e);
             }
             
         })
-        
-
     }else if (req.method == 'POST' && req.url == '/todos') {
         req.on('end',() => {
-        try{
-            const title = JSON.parse(body).title;
-            if (title !== undefined) {
-                const todo = {
-                    title : title,
-                    id : uuidv4()
-                };
-                todos.push(todo);
-                res.writeHead(200,headers);
-                res.write(JSON.stringify({
-                    'status' : 'success',
-                    'data' : todos,
-                }));
-                res.end();
-            }else {
-                errHandle(res);
+            try{
+                const title = JSON.parse(body).title;
+                if (title !== undefined) {
+                    const todo = {
+                        title : title,
+                        id : uuidv4()
+                    };
+                    todos.push(todo);
+                    successHandle(res,todos);
+                }else {
+                    errHandle(res,'JSON格式錯誤，請檢查後再次嘗試');
+                }
+            }catch(e){
+                errHandle(res,e);
             }
-        }catch(e){
-            errHandle(res);
-        }
         }) 
-    }else if (req.method == 'OPTIONS') {
-    res.writeHead(200,headers);
-    // res.write('hello');
-    // res.write(JSON.stringify({
-    //     'status' : 'success',
-    //     'data' : [],
-    // }));
-    res.end();
     }else {
-    res.writeHead(200,headers);
-    res.write(JSON.stringify({
-        'status' : 'false',
-        'message' : '無此網站',
-    }));
-    res.end();
+        res.writeHead(404,headers());
+        res.write(JSON.stringify({
+            'status' : 'false',
+            'message' : '無此網站',
+        }));
+        res.end();
     }
-    //設定Port 若設定檔沒有則用1111
-}).listen(process.env.PORT || 1111);
+    //設定Port 若設定檔沒有則用3306
+}).listen(process.env.PORT || 3306);
