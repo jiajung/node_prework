@@ -26,13 +26,13 @@ const server = http.createServer(function(req,res) {
         }else {
             errHandle(res,'未找到該id，請確認id後再嘗試');
         }
-    }else if (req.method == 'PATCH' && req.url.startsWith('/todos')) {
+    }else if (req.method == 'PATCH' && req.url.startsWith('/todos/')) {
         req.on('end',()=>{
             try{
                 const todo = JSON.parse(body).title;
                 const id = req.url.split('/').pop();
                 const index = todos.findIndex(element => element.id === id);
-                if(todo !== undefined && index !== -1) {
+                if(todo !== undefined && todo.trim() !== '' && index !== -1) {
                     todos[index].title = todo;
                     successHandle(res,todos);
                 }else {
@@ -47,7 +47,7 @@ const server = http.createServer(function(req,res) {
         req.on('end',() => {
             try{
                 const title = JSON.parse(body).title;
-                if (title !== undefined) {
+                if (title !== undefined && todo.trim() !== '') {
                     const todo = {
                         title : title,
                         id : uuidv4()
